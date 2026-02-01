@@ -1,0 +1,55 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model Usuario {
+  id        Int        @id @default(autoincrement())
+  nombre    String
+  email     String     @unique
+  telefono  String?
+  activo    Boolean    @default(true)
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+  prestamos Prestamo[]
+}
+
+model Libro {
+  id              Int        @id @default(autoincrement())
+  titulo          String
+  autor           String
+  isbn            String?    @unique
+  editorial       String?
+  anioPublicacion Int?
+  categoria       String?
+  stock           Int        @default(1)
+  disponibles     Int        @default(1)
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+  prestamos       Prestamo[]
+}
+
+model Prestamo {
+  id                Int       @id @default(autoincrement())
+  usuarioId         Int
+  libroId           Int
+  fechaPrestamo     DateTime  @default(now())
+  fechaDevolucion   DateTime?
+  fechaLimite       DateTime
+  estado            String    @default("activo") // activo, devuelto, atrasado
+  observaciones     String?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+  usuario           Usuario   @relation(fields: [usuarioId], references: [id])
+  libro             Libro     @relation(fields: [libroId], references: [id])
+
+  @@index([usuarioId])
+  @@index([libroId])
+  @@index([estado])
+}
